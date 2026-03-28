@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDL Solidaria App</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Animaciones personalizadas similares a tailwindcss-animate */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .zoom-in {
+            animation: zoomIn 0.3s ease-out forwards;
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Ocultar elementos */
+        .hidden-view { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#fafaf9] text-stone-900">
+
+    <!-- Navegación -->
+    <nav class="bg-white border-b border-stone-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center cursor-pointer" onclick="switchView('inicio')">
+                    <div class="bg-teal-600 p-2 rounded-lg text-white mr-2 shadow-sm">
+                        <i data-lucide="heart-handshake"></i>
+                    </div>
+                    <span class="text-xl font-black tracking-tighter">
+                        GDL<span class="text-teal-600">SOLIDARIA</span>
+                    </span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8" id="nav-buttons">
+                    <button onclick="switchView('inicio')" data-target="inicio" class="nav-tab pb-1 text-sm font-bold uppercase tracking-wider transition-colors border-b-2 text-teal-600 border-teal-600">Inicio & Donar</button>
+                    <button onclick="switchView('trazabilidad')" data-target="trazabilidad" class="nav-tab pb-1 text-sm font-bold uppercase tracking-wider transition-colors border-b-2 text-stone-500 border-transparent hover:text-stone-900 hover:border-stone-300">Transparencia</button>
+                    <button onclick="switchView('indicadores')" data-target="indicadores" class="nav-tab pb-1 text-sm font-bold uppercase tracking-wider transition-colors border-b-2 text-stone-500 border-transparent hover:text-stone-900 hover:border-stone-300">Impacto GDL</button>
+                    <button onclick="switchView('futuro')" data-target="futuro" class="nav-tab pb-1 text-sm font-bold uppercase tracking-wider transition-colors border-b-2 text-stone-500 border-transparent hover:text-stone-900 hover:border-stone-300">Eco & Escala</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Cabecera Dinámica -->
+        <div class="mb-10" id="dynamic-header">
+            <h1 id="header-title" class="text-4xl font-black tracking-tight mb-2 text-stone-900">Juntos por Guadalajara</h1>
+            <p id="header-desc" class="text-stone-500 max-w-2xl text-lg">Desde $1 peso hasta miles, tu donativo cambia vidas en situación de calle. Trazabilidad 100% garantizada.</p>
+        </div>
+
+        <!-- ================= VISTA: INICIO ================= -->
+        <div id="view-inicio" class="view-section fade-in grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Widget de Donación -->
+            <div class="lg:col-span-1 bg-white p-8 rounded-3xl border border-stone-200 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-5 text-teal-600">
+                    <i data-lucide="shield-check" style="width: 120px; height: 120px;"></i>
+                </div>
+                <h3 class="text-xl font-black mb-1 relative z-10 text-stone-900">Haz tu donativo</h3>
+                <p class="text-sm text-stone-500 mb-6 relative z-10">Todo suma. Desde $1 peso.</p>
+                
+                <div class="grid grid-cols-3 gap-3 mb-6 relative z-10">
+                    <button onclick="setDonationAmount(50)" class="btn-amount py-2 border-2 rounded-xl font-bold transition-all border-stone-100 text-stone-600 hover:border-teal-200 hover:text-teal-600" data-val="50">$50</button>
+                    <button onclick="setDonationAmount(200)" class="btn-amount py-2 border-2 rounded-xl font-bold transition-all border-teal-500 bg-teal-50 text-teal-700" data-val="200">$200</button>
+                    <button onclick="setDonationAmount(1000)" class="btn-amount py-2 border-2 rounded-xl font-bold transition-all border-stone-100 text-stone-600 hover:border-teal-200 hover:text-teal-600" data-val="1000">$1000</button>
+                </div>
+
+                <div class="relative mb-6 z-10">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 font-bold text-xl">$</span>
+                    <input 
+                        type="number" 
+                        id="donation-input"
+                        min="1"
+                        value="200"
+                        oninput="updateDonationInput(this.value)"
+                        class="w-full bg-stone-50 border-2 border-stone-100 rounded-2xl py-4 pl-10 pr-4 text-2xl font-black text-stone-900 outline-none focus:border-teal-500 transition-colors"
+                    />
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 font-medium text-sm">MXN</span>
+                </div>
+
+                <button 
+                    id="btn-donate"
+                    onclick="handleDonate()"
+                    class="w-full bg-stone-900 text-white font-black py-4 rounded-2xl hover:bg-teal-600 transition-colors flex justify-center items-center shadow-lg relative z-10 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                    <span id="btn-donate-text" class="flex items-center">Donar de forma segura <i data-lucide="arrow-right" class="ml-2 w-5 h-5"></i></span>
+                    <span id="btn-donate-loading" class="hidden flex items-center"><i data-lucide="loader-2" class="animate-spin mr-2 w-5 h-5"></i> Procesando cifrado...</span>
+                </button>
+                
+                <div class="mt-4 flex items-center justify-center text-[10px] text-stone-400 font-bold uppercase tracking-widest relative z-10">
+                    <i data-lucide="lock" class="mr-1 w-3 h-3"></i> Cifrado Bancario SSL 256-bit
+                </div>
+            </div>
+
+            <!-- Resumen de Impacto -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-teal-600 rounded-3xl p-6 text-white shadow-md relative overflow-hidden">
+                        <i data-lucide="users" class="mb-4 text-teal-200 w-8 h-8"></i>
+                        <p class="text-teal-100 text-sm font-medium">Personas apoyadas esta semana</p>
+                        <h4 class="text-4xl font-black mt-1">342</h4>
+                        <p class="text-xs text-teal-200 mt-2 font-medium">En Centro Histórico y Hosp. Civil</p>
+                    </div>
+                    <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm">
+                        <i data-lucide="file-check-2" class="mb-4 text-stone-400 w-8 h-8"></i>
+                        <p class="text-stone-500 text-sm font-medium">Índice de Transparencia</p>
+                        <h4 class="text-4xl font-black text-stone-900 mt-1">100%</h4>
+                        <p class="text-xs text-teal-600 font-bold mt-2 flex items-center">
+                            <i data-lucide="check-circle" class="mr-1 w-3.5 h-3.5"></i> Todos los tickets publicados
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="bg-white border border-stone-200 rounded-3xl p-8 shadow-sm flex-1">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-lg text-stone-900">Zonas de Acción Activas (GDL)</h3>
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-full">Operativo Continuo</span>
+                    </div>
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="font-medium text-stone-700">Parque Morelos / Hosp. Civil</span>
+                                <span class="text-stone-500 font-medium">45% de recursos</span>
+                            </div>
+                            <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-teal-500 h-full rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="font-medium text-stone-700">Centro Histórico (Catedral/SJD)</span>
+                                <span class="text-stone-500 font-medium">35% de recursos</span>
+                            </div>
+                            <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-teal-500 h-full rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="font-medium text-stone-700">Chapultepec / Vías del tren</span>
+                                <span class="text-stone-500 font-medium">20% de recursos</span>
+                            </div>
+                            <div class="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-teal-500 h-full rounded-full" style="width: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VISTA: TRAZABILIDAD ================= -->
+        <div id="view-trazabilidad" class="view-section hidden-view fade-in">
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-6 md:p-8 border-b border-stone-100 bg-stone-50 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h3 class="font-black text-xl text-stone-900">Registro Público de Gastos</h3>
+                        <p class="text-sm text-stone-500 mt-1">Cada peso donado está respaldado por un comprobante o ticket real.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select class="bg-white border border-stone-200 text-sm font-medium text-stone-700 rounded-xl px-4 py-2 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200">
+                            <option>Todas las categorías</option>
+                            <option>Alimentos</option>
+                            <option>Cobijas/Ropa</option>
+                            <option>Atención Médica</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="text-xs uppercase text-stone-400 font-black tracking-wider bg-white border-b border-stone-100">
+                            <tr>
+                                <th class="px-6 py-4">Fecha</th>
+                                <th class="px-6 py-4">Gasto / Concepto</th>
+                                <th class="px-6 py-4">Beneficiarios</th>
+                                <th class="px-6 py-4">Monto</th>
+                                <th class="px-6 py-4 text-center">Comprobante</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-body" class="divide-y divide-stone-50 text-sm">
+                            <!-- JS Inyecta Filas Aquí -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-stone-50 text-center border-t border-stone-100">
+                    <button class="text-teal-600 font-bold text-sm hover:underline">Cargar más registros de la semana...</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VISTA: INDICADORES ================= -->
+        <div id="view-indicadores" class="view-section hidden-view fade-in grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm flex flex-col">
+                <h3 class="text-lg font-bold mb-6 text-stone-900">Distribución de Ayuda en Especie</h3>
+                <div class="flex-1 min-h-[300px] relative w-full flex justify-center items-center">
+                    <canvas id="resourceChart" width="300" height="300"></canvas>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mt-6" id="chart-legend">
+                    <!-- Leyenda generada por JS -->
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex items-center gap-6">
+                    <div class="bg-orange-100 p-4 rounded-2xl text-orange-600">
+                        <i data-lucide="soup" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-stone-500 text-sm font-medium">Cenas Calientes Entregadas</p>
+                        <h4 class="text-3xl font-black text-stone-900">1,240 <span class="text-sm font-normal text-stone-400">este mes</span></h4>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex items-center gap-6">
+                    <div class="bg-blue-100 p-4 rounded-2xl text-blue-600">
+                        <i data-lucide="tent" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-stone-500 text-sm font-medium">Noches de Albergue Financiadas</p>
+                        <h4 class="text-3xl font-black text-stone-900">315 <span class="text-sm font-normal text-stone-400">este mes</span></h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm flex items-center gap-6">
+                    <div class="bg-rose-100 p-4 rounded-2xl text-rose-600">
+                        <i data-lucide="stethoscope" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-stone-500 text-sm font-medium">Kits Médicos / Curaciones</p>
+                        <h4 class="text-3xl font-black text-stone-900">89 <span class="text-sm font-normal text-stone-400">este mes</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VISTA: FUTURO ================= -->
+        <div id="view-futuro" class="view-section hidden-view fade-in">
+            <div class="bg-stone-900 rounded-[3rem] p-8 md:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-12 relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 opacity-5 text-teal-500 pointer-events-none">
+                    <i data-lucide="globe-2" style="width: 400px; height: 400px;"></i>
+                </div>
+                
+                <div class="lg:w-1/2 relative z-10">
+                    <h2 class="text-4xl font-black mb-4">Sostenible y Escalable</h2>
+                    <p class="text-stone-400 text-lg mb-8 leading-relaxed">
+                        Nuestra solución no solo atiende la urgencia social, sino que está diseñada para proteger el medio ambiente y expandirse a otros municipios de Jalisco.
+                    </p>
+                    
+                    <div class="space-y-8">
+                        <div class="flex items-start gap-5">
+                            <div class="bg-teal-500/20 text-teal-400 p-3.5 rounded-2xl mt-1 shrink-0">
+                                <i data-lucide="leaf" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-teal-400 text-lg mb-1">Rescate de Alimentos (Ambiental)</h4>
+                                <p class="text-sm text-stone-400 leading-relaxed">
+                                    Conectamos con restaurantes locales para rescatar comida en perfecto estado, reduciendo emisiones de metano en vertederos. Implementamos una política de <strong>cero tickets impresos</strong> (100% digital).
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-5">
+                            <div class="bg-blue-500/20 text-blue-400 p-3.5 rounded-2xl mt-1 shrink-0">
+                                <i data-lucide="network" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-blue-400 text-lg mb-1">Arquitectura Cloud (Escalabilidad)</h4>
+                                <p class="text-sm text-stone-400 leading-relaxed">
+                                    El sistema centralizado permite que cualquier ONG en Zapopan, Tlaquepaque o Tonalá se conecte mediante APIs para gestionar sus propios donativos bajo el mismo estándar de transparencia pública.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lg:w-5/12 w-full relative z-10">
+                    <div class="bg-white/10 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
+                        <h3 class="font-bold mb-6 text-xl text-center">Fases de Expansión ZMG</h3>
+                        <div class="relative border-l-2 border-stone-700 ml-4 space-y-8 pb-2">
+                            <div class="relative pl-6">
+                                <div class="absolute w-4 h-4 bg-teal-500 rounded-full -left-[9px] top-1 border-4 border-stone-900 shadow-[0_0_10px_rgba(20,184,166,0.5)]"></div>
+                                <h4 class="font-bold text-teal-400 text-lg">Fase 1: Guadalajara Centro</h4>
+                                <p class="text-sm text-stone-400 mt-1">Operación actual. Cobertura en primer cuadro y hospitales.</p>
+                            </div>
+                            <div class="relative pl-6">
+                                <div class="absolute w-4 h-4 bg-stone-700 rounded-full -left-[9px] top-1 border-4 border-stone-900"></div>
+                                <h4 class="font-bold text-stone-300 text-lg">Fase 2: Zapopan</h4>
+                                <p class="text-sm text-stone-400 mt-1">Próxima integración con comedores de San Juan de Ocotán.</p>
+                            </div>
+                            <div class="relative pl-6">
+                                <div class="absolute w-4 h-4 bg-stone-700 rounded-full -left-[9px] top-1 border-4 border-stone-900"></div>
+                                <h4 class="font-bold text-stone-300 text-lg">Fase 3: Tlaquepaque / Tonalá</h4>
+                                <p class="text-sm text-stone-400 mt-1">Despliegue completo en la Zona Metropolitana.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL: Éxito de Donación -->
+    <div id="modal-success" class="fixed inset-0 bg-stone-900/80 backdrop-blur-sm flex items-center justify-center z- p-4 hidden-view">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden zoom-in">
+            <div class="absolute top-0 left-0 w-full h-2 bg-teal-500"></div>
+            <div class="w-20 h-20 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-6 text-teal-600">
+                <i data-lucide="check-circle" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-2xl font-black text-stone-900 mb-2">¡Gracias!</h3>
+            <p class="text-stone-500 mb-6">Tu donativo de <strong id="success-amount" class="text-stone-900">$200 MXN</strong> ha sido procesado de forma segura.</p>
+            <div class="bg-stone-50 p-4 rounded-2xl text-sm text-left mb-6 font-mono text-stone-600 border border-stone-100">
+                Folio: <span id="success-folio"></span><br/>
+                <span class="text-xs text-stone-400 font-sans mt-2 block">Podrás ver el comprobante de uso en la sección de Transparencia en 24-48 hrs.</span>
+            </div>
+            <button 
+                onclick="closeModals()"
+                class="w-full bg-stone-900 text-white font-bold py-3 rounded-xl hover:bg-teal-600 transition-colors"
+            >
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Visor de Ticket -->
+    <div id="modal-ticket" class="fixed inset-0 bg-stone-900/80 backdrop-blur-sm flex items-center justify-center z- p-4 hidden-view">
+        <div class="bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl zoom-in">
+            <div class="p-4 bg-stone-900 text-white flex justify-between items-center">
+                <h3 class="font-bold flex items-center"><i data-lucide="receipt" class="mr-2 text-teal-400 w-5 h-5"></i> Comprobante Digital</h3>
+                <button onclick="closeModals()" class="text-stone-400 hover:text-white transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            
+            <div class="p-8 bg-stone-100 flex justify-center items-center min-h-[400px]" id="ticket-container">
+                <!-- JS Inyecta Ticket Aquí -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+        // --- DATOS SIMULADOS (MOCK DATA) ---
+        const TRANSACTIONS = [
+            { id: "TX-001", fecha: "Hoy, 10:30 AM", concepto: "Insumos para Comida", beneficiario: "Comedor Hosp. Civil", monto: 650.00, vendor: "Mercado San Juan de Dios - Local 142", items: [{ desc: "50x Bolillo", price: 150.00 }, { desc: "10kg Frijol Peruano", price: 380.00 }, { desc: "Descartables (Bio)", price: 120.00 }] },
+            { id: "TX-002", fecha: "Ayer, 18:15 PM", concepto: "Compra de 50 Cobijas", beneficiario: "Brigada Centro Histórico", monto: 4500.00, vendor: "Textiles Medrano S.A. de C.V.", items: [{ desc: "50x Cobija Térmica", price: 4500.00 }] },
+            { id: "TX-003", fecha: "12 Oct", concepto: "Kits de Curación", beneficiario: "Brigada Nocturna", monto: 840.50, vendor: "Farmacias de Especialidad GDL", items: [{ desc: "10x Vendas Elásticas", price: 250.00 }, { desc: "5x Antiséptico 500ml", price: 400.00 }, { desc: "Gasas estériles (Caja)", price: 190.50 }] },
+            { id: "TX-004", fecha: "10 Oct", concepto: "Agua purificada", beneficiario: "Albergue Temporal SJD", monto: 250.00, vendor: "Purificadora El Manantial", items: [{ desc: "10x Garrafón 20L", price: 250.00 }] }
+        ];
+
+        const RESOURCE_DISTRIBUTION = [
+            { name: 'Alimentos Calientes', value: 45, color: '#f97316' },
+            { name: 'Cobijas e Invierno', value: 25, color: '#3b82f6' },
+            { name: 'Atención Médica', value: 15, color: '#e11d48' },
+            { name: 'Kits de Higiene', value: 15, color: '#14b8a6' },
+        ];
+
+        // --- ESTADO Y REFERENCIAS DOM ---
+        let currentAmount = 200;
+        let myChart = null;
+
+        // Títulos por vista
+        const VIEW_INFO = {
+            'inicio': { title: 'Juntos por Guadalajara', desc: 'Desde $1 peso hasta miles, tu donativo cambia vidas en situación de calle. Trazabilidad 100% garantizada.' },
+            'trazabilidad': { title: 'Transparencia Total', desc: 'Libro contable abierto. Monitorea exactamente en qué comercios y artículos se invierte el dinero.' },
+            'indicadores': { title: 'Impacto en la Ciudad', desc: 'Métricas en tiempo real de la ayuda entregada en las diferentes zonas de Guadalajara.' },
+            'futuro': { title: 'Eco & Escala', desc: 'Tecnología diseñada para proteger el medio ambiente y crecer a toda la Zona Metropolitana.' }
+        };
+
+        // --- FUNCIONES DE NAVEGACIÓN ---
+        function switchView(viewId) {
+            // Ocultar todas
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden-view'));
+            // Mostrar objetivo
+            document.getElementById(`view-${viewId}`).classList.remove('hidden-view');
+            
+            // Actualizar botones de Nav
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                if (btn.dataset.target === viewId) {
+                    btn.className = 'nav-tab pb-1 text-sm font-bold uppercase tracking-wider transition-colors border-b-2 text-teal-600 border-teal-600';
+                } else {
+                    btn.className = 'nav-tab pb-1 text-sm font-bold uppercase tracking-wider transition-colors border-b-2 text-stone-500 border-transparent hover:text-stone-900 hover:border-stone-300';
+                }
+            });
+
+            // Actualizar Cabecera
+            document.getElementById('header-title').innerText = VIEW_INFO[viewId].title;
+            document.getElementById('header-desc').innerText = VIEW_INFO[viewId].desc;
+
+            // Renderizar Gráfica si es necesario
+            if (viewId === 'indicadores' && !myChart) {
+                renderChart();
+            }
+        }
+
+        // --- LÓGICA DE DONACIÓN ---
+        function setDonationAmount(amount) {
+            currentAmount = amount;
+            document.getElementById('donation-input').value = amount;
+            updateAmountButtons();
+        }
+
+        function updateDonationInput(val) {
+            currentAmount = parseFloat(val);
+            updateAmountButtons();
+        }
+
+        function updateAmountButtons() {
+            document.querySelectorAll('.btn-amount').forEach(btn => {
+                let val = parseFloat(btn.dataset.val);
+                if (val === currentAmount) {
+                    btn.className = 'btn-amount py-2 border-2 rounded-xl font-bold transition-all border-teal-500 bg-teal-50 text-teal-700';
+                } else {
+                    btn.className = 'btn-amount py-2 border-2 rounded-xl font-bold transition-all border-stone-100 text-stone-600 hover:border-teal-200 hover:text-teal-600';
+                }
+            });
+        }
+
+        function handleDonate() {
+            if (isNaN(currentAmount) || currentAmount < 1) {
+                showMessageBox("Error", "Por favor ingresa un monto válido (Mínimo $1 peso)");
+                return;
+            }
+
+            const btn = document.getElementById('btn-donate');
+            const txtNormal = document.getElementById('btn-donate-text');
+            const txtLoading = document.getElementById('btn-donate-loading');
+
+            // Estado Loading
+            btn.disabled = true;
+            txtNormal.classList.add('hidden');
+            txtLoading.classList.remove('hidden');
+
+            setTimeout(() => {
+                // Restaurar botón
+                btn.disabled = false;
+                txtNormal.classList.remove('hidden');
+                txtLoading.classList.add('hidden');
+
+                // Mostrar Modal de Éxito
+                const folio = `GDL-${Math.floor(100000 + Math.random() * 900000)}`;
+                document.getElementById('success-amount').innerText = `$${currentAmount.toLocaleString('es-MX')} MXN`;
+                document.getElementById('success-folio').innerText = folio;
+                
+                document.getElementById('modal-success').classList.remove('hidden-view');
+                
+                // Reiniciar monto por defecto
+                setDonationAmount(200);
+            }, 1500);
+        }
+
+        // --- LÓGICA DE TABLA Y TICKETS ---
+        function renderTransactions() {
+            const tbody = document.getElementById('transactions-body');
+            let html = '';
+            
+            TRANSACTIONS.forEach((tx, index) => {
+                html += `
+                    <tr class="hover:bg-teal-50/50 transition-colors group">
+                        <td class="px-6 py-4 text-stone-500 font-medium">${tx.fecha}</td>
+                        <td class="px-6 py-4 font-bold text-stone-800">${tx.concepto}</td>
+                        <td class="px-6 py-4 text-stone-600">${tx.beneficiario}</td>
+                        <td class="px-6 py-4 font-black text-stone-900">$${tx.monto.toFixed(2)}</td>
+                        <td class="px-6 py-4 flex justify-center">
+                            <button 
+                                onclick="showTicket(${index})"
+                                class="flex items-center px-3 py-1.5 bg-white border border-stone-200 rounded-lg text-xs font-bold text-teal-600 group-hover:bg-teal-600 group-hover:text-white group-hover:border-teal-600 transition-all shadow-sm"
+                            >
+                                <i data-lucide="scan-line" class="mr-1.5 w-3.5 h-3.5"></i> Ver Ticket
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function showTicket(index) {
+            const tx = TRANSACTIONS[index];
+            const container = document.getElementById('ticket-container');
+            
+            let itemsHtml = tx.items.map(item => `
+                <div class="flex justify-between items-start">
+                    <span class="w-2/3 pr-2 uppercase">${item.desc}</span>
+                    <span class="w-1/3 text-right">$${item.price.toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            const ticketIdNum = tx.id.split('-');
+
+            container.innerHTML = `
+                <div class="bg-white p-6 w-72 shadow-xl font-mono text-xs text-stone-700 transform rotate-1 relative">
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-[radial-gradient(circle,transparent_4px,#fff_4px)] bg-[length:10px_10px] -mt-2"></div>
+                    <div class="absolute bottom-0 left-0 right-0 h-2 bg-[radial-gradient(circle,transparent_4px,#fff_4px)] bg-[length:10px_10px] -mb-2 rotate-180"></div>
+                    
+                    <div class="text-center mb-6 border-b-2 border-dashed border-stone-300 pb-4">
+                        <h4 class="font-bold text-sm text-stone-900">${tx.vendor}</h4>
+                        <p class="text-[10px] mt-1 text-stone-500">RFC: XAXX010101000<br/>Guadalajara, Jal.</p>
+                        <p class="text-[10px] mt-2 font-bold">FECHA: ${tx.fecha}</p>
+                        <p class="text-[10px]">TICKET: #${ticketIdNum}</p>
+                    </div>
+                    
+                    <div class="space-y-2 mb-4">
+                        ${itemsHtml}
+                    </div>
+                    
+                    <div class="border-t-2 border-dashed border-stone-300 pt-4 mb-6">
+                        <div class="flex justify-between font-black text-stone-900 text-sm">
+                            <span>TOTAL COMPRA</span>
+                            <span>$${tx.monto.toFixed(2)}</span>
+                        </div>
+                        <div class="text-center mt-2 text-[10px]">PAGADO CON TARJETA **** 4412</div>
+                    </div>
+
+                    <div class="text-center mt-8 text-[10px] text-stone-400 space-y-1">
+                        <p>***********************************</p>
+                        <p class="font-bold text-teal-600">VALIDADO POR GDL SOLIDARIA</p>
+                        <p>Destino: ${tx.beneficiario}</p>
+                        <p>***********************************</p>
+                        <div class="mt-4 flex flex-col items-center opacity-50">
+                            <i data-lucide="leaf" class="mb-1 w-4 h-4"></i>
+                            <span>Ticket 100% Digital</span>
+                            <span>Ayudando al planeta</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Re-renderizar iconos en el ticket recién inyectado
+            lucide.createIcons();
+            
+            document.getElementById('modal-ticket').classList.remove('hidden-view');
+        }
+
+        // --- GRÁFICA (Chart.js) ---
+        function renderChart() {
+            const ctx = document.getElementById('resourceChart').getContext('2d');
+            
+            const data = RESOURCE_DISTRIBUTION.map(r => r.value);
+            const labels = RESOURCE_DISTRIBUTION.map(r => r.name);
+            const bgColors = RESOURCE_DISTRIBUTION.map(r => r.color);
+
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Generar Leyenda HTML manual
+            const legendHtml = RESOURCE_DISTRIBUTION.map(item => `
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full mr-2" style="background-color: ${item.color}"></div>
+                    <span class="text-xs font-medium text-stone-600">${item.name} (${item.value}%)</span>
+                </div>
+            `).join('');
+            document.getElementById('chart-legend').innerHTML = legendHtml;
+        }
+
+        // --- UTILIDADES ---
+        function closeModals() {
+            document.getElementById('modal-success').classList.add('hidden-view');
+            document.getElementById('modal-ticket').classList.add('hidden-view');
+        }
+
+        function showMessageBox(title, msg) {
+            // Un alert personalizado simple (No usar alert() del navegador por restricciones de iFrame)
+            const box = document.createElement('div');
+            box.className = 'fixed inset-0 bg-stone-900/50 backdrop-blur-sm flex items-center justify-center z- p-4 fade-in';
+            box.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 shadow-xl max-w-sm w-full zoom-in">
+                    <h4 class="font-bold text-lg mb-2 text-stone-900">${title}</h4>
+                    <p class="text-stone-600 mb-6">${msg}</p>
+                    <button onclick="this.parentElement.parentElement.remove()" class="w-full bg-stone-900 text-white font-bold py-2 rounded-xl">Cerrar</button>
+                </div>
+            `;
+            document.body.appendChild(box);
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.onload = () => {
+            renderTransactions();
+            lucide.createIcons();
+            // Asegurar que la vista inicial sea la correcta
+            switchView('inicio');
+        };
+
+    </script>
+</body>
+</html>
